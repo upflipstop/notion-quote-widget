@@ -1,94 +1,182 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Цитата дня</title>
+<script>
+  // Тема: по умолчанию тёмная (как Notion в тёмном режиме).
+  // ?theme=light — светлая, ?theme=auto — по системной теме.
+  (function () {
+    var t = new URLSearchParams(location.search).get("theme");
+    if (t === "light" || t === "auto") document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
 <style>
+  /* Цвета подобраны под фон страниц Notion, чтобы виджет читался как часть страницы, а не как вставка */
   :root {
+    --bg: #191919;
+    --text: #e3e2e0;
+    --muted: #9b9a97;
+    --faint: #5a5955;
+    --accent: #d1a55c;
+    --hover: rgba(255, 255, 255, 0.055);
+    --ring: rgba(209, 165, 92, 0.55);
+    --select: rgba(209, 165, 92, 0.28);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
     --bg: #ffffff;
-    --card: #f7f6f3;
     --text: #37352f;
     --muted: #787774;
-    --accent: #2383e2;
-    --border: rgba(55, 53, 47, 0.09);
+    --faint: #c4c3bf;
+    --accent: #a8742a;
+    --hover: rgba(55, 53, 47, 0.06);
+    --ring: rgba(168, 116, 42, 0.5);
+    --select: rgba(203, 145, 47, 0.22);
+    color-scheme: light;
   }
-  /* Тёмная тема по умолчанию (под Notion). Светлая: добавь ?theme=light к ссылке */
-  :root:not(.light) {
-    --bg: #191919;
-    --card: #252525;
-    --text: #e6e6e4;
-    --muted: #9b9a97;
-    --accent: #529cca;
-    --border: rgba(255, 255, 255, 0.08);
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="auto"] {
+      --bg: #ffffff;
+      --text: #37352f;
+      --muted: #787774;
+      --faint: #c4c3bf;
+      --accent: #a8742a;
+      --hover: rgba(55, 53, 47, 0.06);
+      --ring: rgba(168, 116, 42, 0.5);
+      --select: rgba(203, 145, 47, 0.22);
+      color-scheme: light;
+    }
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: var(--bg); height: 100%; }
+  html, body { height: 100%; background: var(--bg); }
   body {
-    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     color: var(--text);
-    display: flex;
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: grid;
     align-items: center;
-    justify-content: center;
-    padding: 12px;
+    padding: clamp(14px, 4vh, 36px) clamp(16px, 3vw, 40px);
+    overflow: hidden;
   }
-  .card {
+  ::selection { background: var(--select); }
+
+  figure {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: clamp(10px, 1.6vw, 20px);
+    max-width: 52rem;
     width: 100%;
-    max-width: 760px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
-    border-radius: 10px;
-    padding: 20px 24px 16px;
-    position: relative;
+    max-height: 100%;
+    min-height: 0;
   }
-  .top {
+
+  .mark {
+    font-family: "Literata", Georgia, serif;
+    font-weight: 500;
+    font-size: calc(var(--q) * 2.4);
+    line-height: 0.82;
+    color: var(--accent);
+    user-select: none;
+  }
+
+  .body { display: grid; gap: clamp(12px, 2.4vh, 20px); min-width: 0; width: fit-content; max-width: 100%; }
+
+  blockquote {
+    font-family: "Literata", Georgia, "Times New Roman", serif;
+    font-size: var(--q);
+    font-optical-sizing: auto;
+    line-height: 1.38;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+    hanging-punctuation: first;
+    max-width: 34em;
+  }
+  figure { --q: 24px; }
+
+  figcaption {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .quote {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(17px, 2.6vw, 22px);
-    line-height: 1.45;
-    transition: opacity 0.25s ease;
-  }
-  .quote::before { content: "«"; color: var(--accent); margin-right: 2px; }
-  .quote::after  { content: "»"; color: var(--accent); margin-left: 2px; }
-  .author {
-    margin-top: 10px;
+    flex-wrap: wrap;
+    gap: 6px 14px;
     font-size: 14px;
+    line-height: 1.4;
     color: var(--muted);
-    transition: opacity 0.25s ease;
   }
-  .author::before { content: "— "; }
+  .author { color: var(--text); font-weight: 500; }
+  .work { color: var(--muted); font-weight: 400; }
+  .author::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 1px;
+    margin-right: 10px;
+    vertical-align: 0.3em;
+    background: var(--accent);
+  }
+  .meta { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+  time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
   button {
-    background: none;
-    border: 1px solid var(--border);
+    font: inherit;
+    font-size: 13px;
     color: var(--muted);
+    background: none;
+    border: 0;
     border-radius: 6px;
-    padding: 2px 8px;
-    font-size: 12px;
+    padding: 4px 8px 4px 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
-  button:hover { color: var(--text); background: var(--border); }
-  .fade { opacity: 0; }
+  button:hover { background: var(--hover); color: var(--text); }
+  button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  button svg { width: 15px; height: 15px; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  button:hover svg { transform: rotate(-60deg); }
+  button.spin svg { transform: rotate(-360deg); transition-duration: 0.6s; }
+  .dot { color: var(--faint); }
+
+  .swap { transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), filter 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+  .out { opacity: 0; filter: blur(4px); transform: translateY(3px); }
+
+  /* Узкая колонка Notion: кавычка уходит над текстом */
+  @media (max-width: 420px) {
+    figure { grid-template-columns: minmax(0, 1fr); }
+    .mark { font-size: calc(var(--q) * 1.8); line-height: 0.6; margin-bottom: 4px; }
+    .meta { margin-left: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .swap, button svg { transition: none; }
+    .out { filter: none; transform: none; }
+  }
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="top">
-      <span id="date">✨ Цитата дня</span>
-      <button id="next" title="Показать другую цитату">↻ другая</button>
+  <figure id="fig">
+    <span class="mark" aria-hidden="true">«</span>
+    <div class="body">
+      <blockquote class="swap" id="quote"></blockquote>
+      <figcaption class="swap" id="caption">
+        <span class="author" id="author"></span>
+        <span class="meta">
+          <time id="date"></time>
+          <span class="dot" aria-hidden="true">·</span>
+          <button id="next" type="button" title="Показать другую цитату">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
+            Другая
+          </button>
+        </span>
+      </figcaption>
     </div>
-    <p class="quote" id="quote"></p>
-    <p class="author" id="author"></p>
-  </div>
+  </figure>
 
 <script>
   const QUOTES = [
@@ -188,21 +276,88 @@
     ["Терпение и труд всё перетрут.", "Русская пословица"],
     ["Тише едешь — дальше будешь.", "Русская пословица"],
     ["Не откладывай на завтра то, что можно сделать сегодня.", "Пословица"],
-    ["Лучше один раз увидеть, чем сто раз услышать.", "Пословица"]
+    ["Лучше один раз увидеть, чем сто раз услышать.", "Пословица"],
+    ["Ад есть страдание о том, что нельзя уже более любить.", "Фёдор Достоевский, «Братья Карамазовы»"],
+    ["Тайна бытия человеческого не в том, чтобы только жить, а в том, для чего жить.", "Фёдор Достоевский, «Братья Карамазовы»"],
+    ["Широк человек, слишком даже широк, я бы сузил.", "Фёдор Достоевский, «Братья Карамазовы»"],
+    ["Страдание — да ведь это единственная причина сознания.", "Фёдор Достоевский, «Записки из подполья»"],
+    ["Тварь ли я дрожащая или право имею?", "Фёдор Достоевский, «Преступление и наказание»"],
+    ["Нет величия там, где нет простоты, добра и правды.", "Лев Толстой, «Война и мир»"],
+    ["Всё приходит вовремя для того, кто умеет ждать.", "Лев Толстой, «Война и мир»"],
+    ["Счастье есть удовольствие без раскаяния.", "Лев Толстой"],
+    ["Рукописи не горят.", "Михаил Булгаков, «Мастер и Маргарита»"],
+    ["Никогда и ничего не просите! Никогда и ничего, и в особенности у тех, кто сильнее вас.", "Михаил Булгаков, «Мастер и Маргарита»"],
+    ["Трусость, несомненно, один из самых страшных пороков.", "Михаил Булгаков, «Мастер и Маргарита»"],
+    ["Линия, разделяющая добро и зло, пересекает сердце каждого человека.", "Александр Солженицын, «Архипелаг ГУЛАГ»"],
+    ["Из двух друзей всегда один раб другого, хотя часто ни один из них в этом себе не признаётся.", "Михаил Лермонтов, «Герой нашего времени»"],
+    ["Привычка свыше нам дана: замена счастию она.", "Александр Пушкин, «Евгений Онегин»"],
+    ["Счастливые часов не наблюдают.", "Александр Грибоедов, «Горе от ума»"],
+    ["Скучно на этом свете, господа!", "Николай Гоголь"],
+    ["Когда б вы знали, из какого сора растут стихи, не ведая стыда.", "Анна Ахматова"],
+    ["Не выходи из комнаты, не совершай ошибку.", "Иосиф Бродский"],
+    ["Быть знаменитым некрасиво.", "Борис Пастернак"],
+    ["Никто не обнимет необъятного.", "Козьма Прутков"],
+    ["Смотри в корень!", "Козьма Прутков"],
+    ["Книга должна быть топором для замёрзшего моря внутри нас.", "Франц Кафка"],
+    ["Есть цель, но нет пути; то, что мы называем путём, — это колебание.", "Франц Кафка"],
+    ["Борьбы за вершину достаточно, чтобы заполнить сердце человека. Сизифа следует представлять себе счастливым.", "Альбер Камю, «Миф о Сизифе»"],
+    ["Если долго смотреть в бездну, бездна тоже начинает смотреть в тебя.", "Фридрих Ницше, «По ту сторону добра и зла»"],
+    ["Нужно носить в себе ещё хаос, чтобы быть в состоянии родить танцующую звезду.", "Фридрих Ницше, «Так говорил Заратустра»"],
+    ["Человек осуждён быть свободным.", "Жан-Поль Сартр"],
+    ["Ад — это другие.", "Жан-Поль Сартр, «За закрытыми дверями»"],
+    ["Человек — всего лишь тростник, самый слабый в природе, но это тростник мыслящий.", "Блез Паскаль, «Мысли»"],
+    ["У сердца свои резоны, которых разум не знает.", "Блез Паскаль, «Мысли»"],
+    ["Я мыслю, следовательно, существую.", "Рене Декарт"],
+    ["Не плакать, не смеяться, не проклинать, а понимать.", "Бенедикт Спиноза"],
+    ["Всё прекрасное так же трудно, как и редко.", "Бенедикт Спиноза, «Этика»"],
+    ["Две вещи наполняют душу всё новым удивлением: звёздное небо надо мной и моральный закон во мне.", "Иммануил Кант, «Критика практического разума»"],
+    ["Тревога — это головокружение свободы.", "Сёрен Кьеркегор"],
+    ["Язык — дом бытия.", "Мартин Хайдеггер"],
+    ["Границы моего языка означают границы моего мира.", "Людвиг Витгенштейн, «Логико-философский трактат»"],
+    ["О чём невозможно говорить, о том следует молчать.", "Людвиг Витгенштейн, «Логико-философский трактат»"],
+    ["Талант попадает в цель, в которую никто не может попасть; гений — в цель, которую никто не видит.", "Артур Шопенгауэр"],
+    ["Характер человека — его судьба.", "Гераклит"],
+    ["Смерть не имеет к нам никакого отношения: когда мы есть, смерти ещё нет, а когда она приходит, нас уже нет.", "Эпикур"],
+    ["Скоро ты забудешь всё, и скоро все забудут тебя.", "Марк Аврелий, «Наедине с собой»"],
+    ["Учиться жить нужно всю жизнь.", "Сенека"],
+    ["Кто научил людей умирать, тот научил их жить.", "Мишель Монтень, «Опыты»"],
+    ["Учиться и не размышлять — напрасно терять время; размышлять и не учиться — губительно.", "Конфуций"],
+    ["Чжуан Чжоу приснилось, что он бабочка. Проснувшись, он не знал: Чжоу ли снилось, что он бабочка, или бабочке снится, что она Чжоу.", "Чжуан-цзы"],
+    ["Во многой мудрости много печали; и кто умножает познания, умножает скорбь.", "Книга Екклесиаста"],
+    ["Всему своё время, и время всякой вещи под небом.", "Книга Екклесиаста"],
+    ["Человек рождается свободным, но повсюду он в оковах.", "Жан-Жак Руссо, «Об общественном договоре»"],
+    ["Надо возделывать свой сад.", "Вольтер, «Кандид»"],
+    ["Знание — сила.", "Фрэнсис Бэкон"],
+    ["Мы все достаточно сильны, чтобы переносить несчастья ближнего.", "Франсуа де Ларошфуко"],
+    ["Лишь тот достоин жизни и свободы, кто каждый день за них идёт на бой.", "Иоганн Вольфганг Гёте, «Фауст»"],
+    ["Земную жизнь пройдя до половины, я очутился в сумрачном лесу.", "Данте Алигьери, «Божественная комедия»"],
+    ["Быть или не быть — вот в чём вопрос.", "Уильям Шекспир, «Гамлет»"],
+    ["Есть многое на свете, друг Горацио, что и не снилось нашим мудрецам.", "Уильям Шекспир, «Гамлет»"],
+    ["Человек не для того создан, чтобы терпеть поражения. Человека можно уничтожить, но его нельзя победить.", "Эрнест Хемингуэй, «Старик и море»"],
+    ["Свобода — это возможность сказать, что дважды два — четыре.", "Джордж Оруэлл, «1984»"],
+    ["Кто управляет прошлым, тот управляет будущим; кто управляет настоящим, тот управляет прошлым.", "Джордж Оруэлл, «1984»"],
+    ["Пробовал. Ошибся. Неважно. Пробуй снова. Ошибись снова. Ошибись лучше.", "Сэмюэл Беккет"],
+    ["Рай я всегда представлял себе библиотекой.", "Хорхе Луис Борхес"],
+    ["Знание можно передать, мудрость — нет.", "Герман Гессе, «Сиддхартха»"],
+    ["У человека можно отнять всё, кроме последней свободы — выбирать своё отношение к любым обстоятельствам.", "Виктор Франкл, «Человек в поисках смысла»"],
+    ["Незрелая любовь говорит: «Я люблю тебя, потому что нуждаюсь в тебе». Зрелая: «Я нуждаюсь в тебе, потому что люблю тебя».", "Эрих Фромм, «Искусство любить»"],
+    ["Внимание — редчайшая и чистейшая форма щедрости.", "Симона Вейль"],
+    ["Жизнь — это не то, что человек прожил, а то, что он помнит и как об этом рассказывает.", "Габриэль Гарсиа Маркес"],
+    ["Если боитесь одиночества, то не женитесь.", "Антон Чехов"]
   ];
 
-  if (new URLSearchParams(location.search).get("theme") === "light") {
-    document.documentElement.classList.add("light");
-  }
-
+  const fig = document.getElementById("fig");
   const quoteEl = document.getElementById("quote");
+  const captionEl = document.getElementById("caption");
   const authorEl = document.getElementById("author");
   const dateEl = document.getElementById("date");
+  const nextBtn = document.getElementById("next");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Номер дня по местному времени — одна и та же цитата весь день
   const now = new Date();
   const dayNumber = Math.floor(
-    (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
   );
   // Перемешиваем порядок, чтобы цитаты шли не по списку подряд
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
@@ -210,35 +365,62 @@
   while (gcd(step, QUOTES.length) !== 1) step += 2;
   let index = (dayNumber * step) % QUOTES.length;
 
-  dateEl.textContent = "✨ Цитата дня · " + now.toLocaleDateString("ru-RU", {
-    day: "numeric", month: "long"
-  });
+  dateEl.dateTime = now.toISOString().slice(0, 10);
+  dateEl.textContent = now.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
 
-  function show(i, animate) {
-    const [text, author] = QUOTES[i];
-    if (!animate) {
-      quoteEl.textContent = text;
-      authorEl.textContent = author;
-      return;
+  // Подгоняем размер текста под высоту блока embed в Notion: длинная цитата не обрезается
+  function fit() {
+    const cs = getComputedStyle(document.body);
+    const availH = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let size = Math.round(Math.min(Math.max(innerWidth * 0.032, 18), 32, availH * 0.14));
+    size = Math.max(size, 14);
+    fig.style.setProperty("--q", size + "px");
+    while (size > 14 && fig.scrollHeight > availH + 1) {
+      size -= 1;
+      fig.style.setProperty("--q", size + "px");
     }
-    quoteEl.classList.add("fade");
-    authorEl.classList.add("fade");
-    setTimeout(() => {
-      quoteEl.textContent = text;
-      authorEl.textContent = author;
-      quoteEl.classList.remove("fade");
-      authorEl.classList.remove("fade");
-    }, 250);
   }
 
-  show(index, false);
+  function render(i) {
+    const [text, author] = QUOTES[i];
+    quoteEl.textContent = text;
+    // «Автор, «Книга»» → имя ярче, книга приглушённо
+    const cut = author.indexOf(", «");
+    authorEl.textContent = cut < 0 ? author : author.slice(0, cut);
+    if (cut >= 0) {
+      const work = document.createElement("span");
+      work.className = "work";
+      work.textContent = author.slice(cut);
+      authorEl.append(work);
+    }
+    fit();
+  }
 
-  document.getElementById("next").addEventListener("click", () => {
+  function show(i) {
+    if (reduceMotion) { render(i); return; }
+    quoteEl.classList.add("out");
+    captionEl.classList.add("out");
+    setTimeout(() => {
+      render(i);
+      quoteEl.classList.remove("out");
+      captionEl.classList.remove("out");
+    }, 220);
+  }
+
+  render(index);
+  if (document.fonts) document.fonts.ready.then(fit);
+  addEventListener("resize", fit);
+
+  nextBtn.addEventListener("click", () => {
     let next;
     do { next = Math.floor(Math.random() * QUOTES.length); } while (next === index);
     index = next;
-    show(index, true);
+    nextBtn.classList.remove("spin");
+    void nextBtn.offsetWidth;
+    nextBtn.classList.add("spin");
+    show(index);
   });
+  nextBtn.addEventListener("transitionend", () => nextBtn.classList.remove("spin"));
 </script>
 </body>
 </html>
