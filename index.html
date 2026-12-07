@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цитата дня</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --card: #f7f6f3;
+    --text: #37352f;
+    --muted: #787774;
+    --accent: #2383e2;
+    --border: rgba(55, 53, 47, 0.09);
+  }
+  /* Тёмная тема по умолчанию (под Notion). Светлая: добавь ?theme=light к ссылке */
+  :root:not(.light) {
+    --bg: #191919;
+    --card: #252525;
+    --text: #e6e6e4;
+    --muted: #9b9a97;
+    --accent: #529cca;
+    --border: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); height: 100%; }
+  body {
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .card {
+    width: 100%;
+    max-width: 760px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 20px 24px 16px;
+    position: relative;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .quote {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(17px, 2.6vw, 22px);
+    line-height: 1.45;
+    transition: opacity 0.25s ease;
+  }
+  .quote::before { content: "«"; color: var(--accent); margin-right: 2px; }
+  .quote::after  { content: "»"; color: var(--accent); margin-left: 2px; }
+  .author {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--muted);
+    transition: opacity 0.25s ease;
+  }
+  .author::before { content: "— "; }
+  button {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--text); background: var(--border); }
+  .fade { opacity: 0; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <span id="date">✨ Цитата дня</span>
+      <button id="next" title="Показать другую цитату">↻ другая</button>
+    </div>
+    <p class="quote" id="quote"></p>
+    <p class="author" id="author"></p>
+  </div>
+
+<script>
+  const QUOTES = [
+    ["Воображение важнее знания.", "Альберт Эйнштейн"],
+    ["Жизнь — как езда на велосипеде: чтобы сохранить равновесие, нужно двигаться.", "Альберт Эйнштейн"],
+    ["Важно не переставать задавать вопросы.", "Альберт Эйнштейн"],
+    ["Если я видел дальше других, то потому, что стоял на плечах гигантов.", "Исаак Ньютон"],
+    ["Ничего в жизни не нужно бояться — нужно лишь понимать.", "Мария Кюри"],
+    ["Первый принцип — не обманывать себя, а себя обмануть легче всего.", "Ричард Фейнман"],
+    ["Что я не могу создать, того я не понимаю.", "Ричард Фейнман"],
+    ["Мы — то, что мы постоянно делаем. Совершенство — не действие, а привычка.", "Уилл Дюрант"],
+    ["Путь в тысячу ли начинается с первого шага.", "Лао-цзы"],
+    ["Знание — сила.", "Фрэнсис Бэкон"],
+    ["Плохой учитель преподносит истину, хороший учит её находить.", "Адольф Дистервег"],
+    ["Учиться и не размышлять — напрасно терять время; размышлять и не учиться — опасно.", "Конфуций"],
+    ["Не важно, как медленно ты идёшь, главное — не останавливаться.", "Конфуций"],
+    ["Учиться и время от времени повторять изученное — разве это не приятно?", "Конфуций"],
+    ["Счастье твоей жизни зависит от качества твоих мыслей.", "Марк Аврелий"],
+    ["Мы страдаем чаще в воображении, чем в действительности.", "Сенека"],
+    ["Пока мы откладываем жизнь, она проходит.", "Сенека"],
+    ["Удача — это когда подготовка встречается с возможностью.", "Сенека"],
+    ["Земля — колыбель разума, но нельзя вечно жить в колыбели.", "Константин Циолковский"],
+    ["Наука начинается с тех пор, как начинают измерять.", "Дмитрий Менделеев"],
+    ["Гений — это один процент вдохновения и девяносто девять процентов пота.", "Томас Эдисон"],
+    ["Я не потерпел неудачу. Я просто нашёл десять тысяч способов, которые не работают.", "Томас Эдисон"],
+    ["Программы пишутся для того, чтобы их читали люди, и лишь попутно — чтобы их исполняли машины.", "Абельсон и Сассман"],
+    ["Преждевременная оптимизация — корень всех зол.", "Дональд Кнут"],
+    ["Простота — необходимое условие надёжности.", "Эдсгер Дейкстра"],
+    ["Болтовня ничего не стоит. Покажите мне код.", "Линус Торвальдс"],
+    ["Лучший способ предсказать будущее — изобрести его.", "Алан Кей"],
+    ["Единственный способ делать великую работу — любить то, что делаешь.", "Стив Джобс"],
+    ["Математика — царица наук.", "Карл Фридрих Гаусс"],
+    ["Книга природы написана на языке математики.", "Галилео Галилей"],
+    ["Дайте мне точку опоры, и я переверну Землю.", "Архимед"],
+    ["В геометрии нет царской дороги.", "Евклид"],
+    ["Мыслю, следовательно, существую.", "Рене Декарт"],
+    ["Я знаю, что ничего не знаю.", "Сократ"],
+    ["Кто ясно мыслит, тот ясно излагает.", "Никола Буало"],
+    ["Краткость — сестра таланта.", "Антон Чехов"],
+    ["Тот, кто не помнит прошлого, обречён его повторить.", "Джордж Сантаяна"],
+    ["Наука — это организованное знание.", "Герберт Спенсер"],
+    ["Учившийся, но не применивший знания подобен тому, кто пахал, но не сеял.", "Саади"],
+    ["Терпение и труд всё перетрут.", "Русская пословица"],
+    ["Дорогу осилит идущий.", "Пословица"],
+    ["Глаза боятся, а руки делают.", "Русская пословица"],
+    ["Повторение — мать учения.", "Латинская пословица"],
+    ["Учиться никогда не поздно.", "Пословица"],
+    ["Не бойся медленно идти вперёд, бойся стоять на месте.", "Китайская пословица"],
+    ["Лучшее время посадить дерево было двадцать лет назад. Следующее лучшее время — сегодня.", "Китайская пословица"],
+    ["Кто ищет, тот всегда найдёт.", "Пословица"],
+    ["Ученье — свет, а неученье — тьма.", "Русская пословица"],
+    ["Тише едешь — дальше будешь.", "Русская пословица"],
+    ["Лучше один раз увидеть, чем сто раз услышать.", "Пословица"]
+  ];
+
+  if (new URLSearchParams(location.search).get("theme") === "light") {
+    document.documentElement.classList.add("light");
+  }
+
+  const quoteEl = document.getElementById("quote");
+  const authorEl = document.getElementById("author");
+  const dateEl = document.getElementById("date");
+
+  // Номер дня по местному времени — одна и та же цитата весь день
+  const now = new Date();
+  const dayNumber = Math.floor(
+    (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000
+  );
+  // Перемешиваем порядок, чтобы цитаты шли не по списку подряд
+  let index = (dayNumber * 37) % QUOTES.length;
+
+  dateEl.textContent = "✨ Цитата дня · " + now.toLocaleDateString("ru-RU", {
+    day: "numeric", month: "long"
+  });
+
+  function show(i, animate) {
+    const [text, author] = QUOTES[i];
+    if (!animate) {
+      quoteEl.textContent = text;
+      authorEl.textContent = author;
+      return;
+    }
+    quoteEl.classList.add("fade");
+    authorEl.classList.add("fade");
+    setTimeout(() => {
+      quoteEl.textContent = text;
+      authorEl.textContent = author;
+      quoteEl.classList.remove("fade");
+      authorEl.classList.remove("fade");
+    }, 250);
+  }
+
+  show(index, false);
+
+  document.getElementById("next").addEventListener("click", () => {
+    let next;
+    do { next = Math.floor(Math.random() * QUOTES.length); } while (next === index);
+    index = next;
+    show(index, true);
+  });
+</script>
+</body>
+</html>
